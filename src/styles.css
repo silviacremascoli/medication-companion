@@ -1,0 +1,273 @@
+/* ------------------------------------------------------------------
+   App-level styles only.
+   All component styling (buttons, cards, inputs, selects, checkboxes,
+   modals, typography) comes from @silviacremascoli/core-ui.
+   Prefixed with "mc-" to avoid any collision with the library's "cui-".
+------------------------------------------------------------------- */
+
+.mc-app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+/* Header and navigation */
+.mc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 2px solid var(--cui-color-primary, #0b5aa2);
+}
+
+.mc-header__brand {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cui-color-primary, #0b5aa2);
+}
+
+.mc-nav {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Typography helpers */
+.mc-page-title {
+  margin: 20px 0 8px;
+  font-size: 1.6rem;
+}
+
+.mc-page-title__sub {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #4a5158;
+}
+
+.mc-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mc-summary {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.mc-note {
+  color: #4a5158;
+  font-size: 0.95rem;
+}
+
+/* Sections built on the library's Card */
+.mc-section {
+  margin-bottom: 16px;
+}
+
+.mc-section__title {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+}
+
+/* Today: intake list */
+.mc-intake-list,
+.mc-med-list,
+.mc-times-list,
+.mc-adherence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mc-intake {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #dfe3e7;
+}
+
+.mc-intake:last-child {
+  border-bottom: none;
+}
+
+.mc-intake__info {
+  display: flex;
+  flex-direction: column;
+}
+
+.mc-intake__time {
+  font-weight: 700;
+  color: var(--cui-color-primary, #0b5aa2);
+}
+
+.mc-intake__dose {
+  color: #4a5158;
+}
+
+/* Medications list */
+.mc-med-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--cui-color-surface, #ffffff);
+  border: 1px solid #dfe3e7;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+}
+
+.mc-med-card__name {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.mc-med-card__meta {
+  margin: 4px 0 0;
+  color: #4a5158;
+}
+
+.mc-med-card__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Forms inside the library Modal */
+.mc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mc-fieldset {
+  gap: 10px;
+}
+
+.mc-legend {
+  font-weight: 600;
+  padding: 0;
+}
+
+.mc-times-list li {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.mc-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Overview */
+.mc-adherence__day {
+  display: grid;
+  grid-template-columns: 110px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.mc-adherence__label {
+  font-weight: 600;
+}
+
+.mc-adherence__date {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #4a5158;
+}
+
+.mc-adherence__track {
+  height: 16px;
+  border-radius: 8px;
+  background: #dde1e6;
+  overflow: hidden;
+}
+
+.mc-adherence__fill {
+  height: 100%;
+  background: var(--cui-color-primary, #0b5aa2);
+}
+
+.mc-adherence__value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Footer */
+.mc-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #dfe3e7;
+  color: #4a5158;
+  font-size: 0.9rem;
+}
+
+.mc-link {
+  background: none;
+  border: none;
+  padding: 8px 0;
+  color: #a4262c;
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* App toast (aria-live region) */
+.mc-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: #1b1f23;
+  color: #fff;
+  border-radius: 8px;
+  padding: 12px 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+  z-index: 20;
+  max-width: 90vw;
+}
+
+.mc-toast:empty {
+  display: none;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
