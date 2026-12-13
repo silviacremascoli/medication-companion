@@ -35,7 +35,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ notify }}>
       {children}
-      <div className="mc-toast" role="status" aria-live="polite">
+      <div
+        className="mc-toast cui-rounded-full cui-shadow-lg cui-font-strong cui-bg-text cui-text-background cui-py-12 cui-px-24"
+        role="status"
+        aria-live="polite"
+      >
         {message}
       </div>
     </ToastContext.Provider>
