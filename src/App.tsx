@@ -196,6 +196,7 @@ function MedicationCompanion() {
               variant="outline"
               size="small"
               className="cui-text-nowrap"
+              iconLeft="circle-half-stroke"
               ariaLabel={mode === "dark" ? "Light mode" : "Dark mode"}
               onClick={toggleMode}
               {...switchProps}
@@ -248,6 +249,7 @@ function MedicationCompanion() {
             <Button
               variant="outline"
               fullWidth
+              iconLeft="circle-half-stroke"
               ariaLabel={mode === "dark" ? "Light mode" : "Dark mode"}
               onClick={() => {
                 toggleMode();
