@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "core-ui-library/styles";
-import "core-ui-library/react";
 import App from "./App";
 import "./styles.css";
 
