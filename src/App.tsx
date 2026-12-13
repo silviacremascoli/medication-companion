@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button, Typography } from "core-ui-library/react";
+import { Button, Modal, Typography } from "core-ui-library/react";
 import { ToastProvider, useToast } from "./app/Toast";
 import { useLocalStorage } from "./lib/storage";
 import { todayISO } from "./lib/date";
@@ -38,6 +38,39 @@ function MedicationCompanion() {
   const [log, setLog, resetLog] = useLocalStorage<IntakeLog>("log", {});
   const [mode, setMode] = useLocalStorage<ColorMode>("mode", initialMode());
   const { notify } = useToast();
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const toggleMode = () => {
+    const next = mode === "dark" ? "light" : "dark";
+    setMode(next);
+    notify(next === "dark" ? "Dark mode on." : "Light mode on.");
+  };
+
+  // The mode toggle is a two-state switch; Button forwards extra props to the
+  // underlying <button>, but its public type doesn't include role/aria-* yet
+  const switchProps: Pick<
+    React.HTMLAttributes<HTMLButtonElement>,
+    "role" | "aria-checked"
+  > = {
+    role: "switch",
+    "aria-checked": mode === "dark",
+  };
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 0 || y < lastY) {
+        setHeaderHidden(false);
+      } else if (y > lastY) {
+        setHeaderHidden(true);
+      }
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -122,23 +155,28 @@ function MedicationCompanion() {
   }, [page, medications, log, today]);
 
   return (
-    <div
-      className="mc-app cui-max-w-750 cui-mx-auto cui-px-16 cui-pb-24 cui-bg-gradient cui-bg-gradient-to-b"
-    >
-      <a href="#main" className="mc-skip-link">
+    <div className="mc-app cui-flex cui-flex-col cui-text-text cui-max-w-750 cui-mx-auto cui-pb-24">
+      <a
+        href="#main"
+        className="mc-skip-link cui-px-16 cui-py-8 cui-rounded-md cui-text-inverse cui-font-strong cui-no-underline"
+      >
         Skip to main content
       </a>
-      <header className="mc-header cui-flex cui-flex-col cui-flex-wrap cui-items-center cui-justify-center cui-flex-row-sm cui-justify-between-sm cui-gap-12 cui-border-b cui-border-light">
+      <header
+        className={`mc-header cui-flex cui-flex-row cui-flex-nowrap cui-flex-wrap-sm cui-items-center cui-justify-between cui-gap-8 cui-gap-sm-12 cui-p-16 cui-px-sm-24 cui-border-b cui-border-light${
+          headerHidden ? " mc-header--hidden" : ""
+        }`}
+      >
         <Typography
-          className="mc-header__brand cui-flex cui-items-center cui-gap-10 cui-m-0"
+          className="mc-header__brand cui-flex cui-items-center cui-gap-10 cui-m-0 cui-min-w-0 cui-text-primary-text cui-text-lg cui-text-sm-xl"
           variant="h6"
           weight="strong"
         >
           Medication Companion
         </Typography>
-        <div className="cui-flex cui-flex-wrap cui-items-center cui-justify-center cui-gap-8">
+        <div className="mc-header__inline cui-hidden cui-block-sm cui-flex cui-flex-wrap cui-items-center cui-justify-center cui-gap-8">
           <nav aria-label="Main navigation">
-            <ul className="mc-nav cui-flex cui-flex-wrap cui-gap-4 cui-p-4 cui-pr-0 cui-rounded-full">
+            <ul className="mc-nav cui-list-none cui-flex cui-flex-wrap cui-gap-4 cui-m-0 cui-p-4 cui-pr-0 cui-rounded-full">
               {NAV.map((item) => (
                 <li key={item.id}>
                   <Button
@@ -153,35 +191,85 @@ function MedicationCompanion() {
               ))}
             </ul>
           </nav>
-          <div className="cui-flex cui-items-center cui-border-l-0 cui-border-l-sm cui-border-light cui-pl-12 cui-ml-4">
+          <div className="mc-mode-divider cui-flex cui-items-center cui-border-l cui-border-light cui-pl-12 cui-ml-4">
             <Button
               variant="outline"
               size="small"
               className="cui-text-nowrap"
-              ariaLabel={
-                mode === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
-              }
-              onClick={() => {
-                const next = mode === "dark" ? "light" : "dark";
-                setMode(next);
-                notify(
-                  next === "dark" ? "Dark mode on." : "Light mode on."
-                );
-              }}
+              ariaLabel={mode === "dark" ? "Light mode" : "Dark mode"}
+              onClick={toggleMode}
+              {...switchProps}
             >
               {mode === "dark" ? "Light mode" : "Dark mode"}
             </Button>
           </div>
         </div>
+        <Button
+          variant="outline"
+          size="small"
+          className="mc-header__menu-button cui-hidden-sm cui-text-nowrap"
+          iconLeft="bars"
+          ariaLabel="Open menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+        >
+          Menu
+        </Button>
       </header>
 
-      <main className="mc-main cui-pt-24" id="main" tabIndex={-1}>
+      <Modal
+        isOpen={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        title="Menu"
+        className="mc-menu-modal cui-w-full cui-max-w-none cui-h-full cui-m-0 cui-rounded-none"
+        overlayClassName="mc-menu-overlay cui-p-0"
+      >
+        <div className="cui-flex cui-flex-col cui-gap-16">
+          <nav aria-label="Main navigation">
+            <ul className="mc-nav cui-list-none cui-flex cui-flex-col cui-gap-8 cui-m-0 cui-p-0">
+              {NAV.map((item) => (
+                <li key={item.id}>
+                  <Button
+                    variant={page === item.id ? "primary" : "outline"}
+                    fullWidth
+                    aria-current={page === item.id ? "page" : undefined}
+                    onClick={() => {
+                      setPage(item.id);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    {item.label}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="cui-border-t cui-border-light cui-pt-16">
+            <Button
+              variant="outline"
+              fullWidth
+              ariaLabel={mode === "dark" ? "Light mode" : "Dark mode"}
+              onClick={() => {
+                toggleMode();
+                setMenuOpen(false);
+              }}
+              {...switchProps}
+            >
+              {mode === "dark" ? "Light mode" : "Dark mode"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <main
+        className="mc-main cui-mt-6 cui-pt-24 cui-px-24"
+        id="main"
+        tabIndex={-1}
+      >
         {pageContent}
       </main>
 
-      <footer className="cui-mt-48 cui-pt-16 cui-border-t cui-border-light">
+      <footer className="cui-mt-48 cui-pt-16 cui-px-24 cui-border-t cui-border-light">
         <Typography variant="body2" color="text-light" className="cui-text-center">
           All data stays on your device. This app is a self-management aid
           and does not replace medical advice.
@@ -191,7 +279,7 @@ function MedicationCompanion() {
           color="text-light"
           className="cui-mt-8 cui-text-center"
         >
-          Coded by Silvia Cremascoli and open-sourced on{" "}
+          Developed by Silvia Cremascoli and open-sourced on{" "}
           <a
             href="https://github.com/silviacremascoli/medication-companion"
             target="_blank"
