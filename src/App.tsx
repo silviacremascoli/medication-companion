@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Typography } from "core-ui-library/react";
 import { ToastProvider, useToast } from "./app/Toast";
 import { useLocalStorage } from "./lib/storage";
@@ -38,6 +38,12 @@ function MedicationCompanion() {
   const [log, setLog, resetLog] = useLocalStorage<IntakeLog>("log", {});
   const [mode, setMode] = useLocalStorage<ColorMode>("mode", initialMode());
   const { notify } = useToast();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("cui-theme--ocean");
+    root.setAttribute("data-cui-mode", mode);
+  }, [mode]);
 
   const today = todayISO();
 
@@ -116,8 +122,7 @@ function MedicationCompanion() {
 
   return (
     <div
-      className="mc-app cui-theme--ocean cui-max-w-750 cui-mx-auto cui-px-16 cui-pb-48 cui-bg-gradient cui-bg-gradient-to-b"
-      data-cui-mode={mode}
+      className="mc-app cui-max-w-750 cui-mx-auto cui-px-16 cui-pb-48 cui-bg-gradient cui-bg-gradient-to-b"
     >
       <a href="#main" className="mc-skip-link">
         Skip to main content

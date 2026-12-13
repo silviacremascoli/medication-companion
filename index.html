@@ -9,6 +9,26 @@
     />
     <link rel="icon" href="/Portfolio logo.png" type="image/x-icon" />
     <title>Medication Companion</title>
+    <script>
+      // Apply the theme and color mode before first paint to avoid a flash.
+      // Mirrors initialMode() in src/App.tsx (same localStorage key).
+      (function () {
+        var mode = "light";
+        try {
+          var saved = window.localStorage.getItem("medication-companion:v1:mode");
+          if (saved === "light" || saved === "dark") {
+            mode = saved;
+          } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            mode = "dark";
+          }
+        } catch (e) {
+          /* keep the light default */
+        }
+        var root = document.documentElement;
+        root.classList.add("cui-theme--ocean");
+        root.setAttribute("data-cui-mode", mode);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
