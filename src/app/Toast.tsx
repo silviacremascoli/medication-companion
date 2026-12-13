@@ -21,7 +21,6 @@ export const useToast = () => useContext(ToastContext);
  * Screen-reader-friendly toast notifications:
  * rendered into an aria-live="polite" region so that
  * confirmations are announced without moving focus.
- * (App-level component: not part of the core-ui library.)
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
