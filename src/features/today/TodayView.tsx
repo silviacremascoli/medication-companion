@@ -50,7 +50,7 @@ export function TodayView({
       </Typography>
 
       {scheduled.length === 0 && (
-        <Card>
+        <Card padding="large">
           <Typography variant="body1">
             No medications scheduled yet. Add your first medication on the
             Medications page to start your daily plan.
@@ -79,8 +79,12 @@ export function TodayView({
             key={part}
             className="cui-mb-16 cui-shadow-sm"
             variant="tinted"
+            padding="none"
           >
-            <Typography variant="h2" className="mc-section__title cui-mb-10">
+            <Typography
+              variant="h2"
+              className="mc-section__title cui-mb-10 cui-px-24 cui-pt-24"
+            >
               {DAY_PART_LABELS[part]}
             </Typography>
             <ul className="mc-intake-list">
@@ -91,10 +95,10 @@ export function TodayView({
                 return (
                   <li
                     key={`${medication.id}-${time}`}
-                    className={`mc-intake cui-flex cui-flex-col cui-items-start cui-gap-8 cui-px-10 cui-border-light cui-rounded-md ${
+                    className={`mc-intake cui-flex cui-flex-col cui-items-start cui-flex-row-sm cui-items-center-sm cui-justify-between-sm cui-gap-12 cui-px-24 cui-pt-12 cui-border-light cui-rounded-md ${
                       isLast
-                        ? "cui-pt-12 cui-pb-0 cui-border-b-0"
-                        : "cui-py-12 cui-border-b"
+                        ? "cui-pb-24 cui-border-b-0"
+                        : "cui-pb-12 cui-border-b"
                     }${
                       taken ? " mc-intake--taken" : ""
                     }${missed ? " mc-intake--missed" : ""}`}
