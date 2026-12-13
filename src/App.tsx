@@ -168,7 +168,7 @@ function MedicationCompanion() {
         </div>
       </header>
 
-      <main className="cui-pt-24" id="main" tabIndex={-1}>
+      <main className="mc-main cui-pt-24" id="main" tabIndex={-1}>
         {pageContent}
       </main>
 

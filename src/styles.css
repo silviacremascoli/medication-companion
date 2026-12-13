@@ -27,6 +27,7 @@
   --cui-color-text-inverse: #ffffff;
   --cui-color-border: #3a4a55;
   --cui-color-border-light: #2c3944;
+  --cui-input-background: #1c262e;
   --cui-color-primary: #6fa3bd;
   --cui-color-primary-hover: #8fc0d8;
   --cui-color-primary-active: #a9d2e4;
@@ -37,9 +38,6 @@
   --cui-color-success: #5cb87f;
   --cui-color-danger: #e06060;
   --cui-color-danger-text: #ff9a9a;
-  /* The ocean theme hardcodes the primary button colours; brighten them for
-     dark mode so white label text keeps >= 4.5:1 and the button edge keeps
-     >= 3:1 against the page background. */
   --cui-button-primary-background: #46768a;
   --cui-button-primary-border-color: #46768a;
   --cui-button-primary-hover-background: #3f6d80;
@@ -75,6 +73,14 @@
     var(--cui-focus-ring-color, var(--cui-color-primary, #56899d));
   outline-offset: var(--cui-focus-ring-offset, 2px);
   border-radius: var(--cui-border-radius-sm, 4px);
+}
+
+/* Keep the main landmark's focus ring clear of the sticky header.
+   The :focus-visible outline is drawn outside the border box
+   (2px width + 2px offset), so without this margin the top segment
+   of the ring is painted over by the header. */
+.mc-main {
+  margin-top: 6px;
 }
 
 /* Header: sticky frosted bar */
