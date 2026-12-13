@@ -65,8 +65,8 @@ export function OverviewView({ medications, log }: OverviewViewProps) {
 
   return (
     <div>
-      <div className="cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-mb-16">
-        <Typography variant="h1" className="mc-page-title cui-mb-0">
+      <div className="cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-mb-24">
+        <Typography variant="h1" className="cui-m-0">
           Overview{" "}
           <span className="mc-page-title__sub cui-block cui-text-base cui-font-normal">
             last 7 days
