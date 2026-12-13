@@ -22,11 +22,19 @@ export function lastNDates(n: number): string[] {
   return dates;
 }
 
-/** Human-friendly weekday label, e.g. "Mon". */
+/** Shortened weekday label, e.g. "Mon". */
 export function weekdayLabel(isoDate: string): string {
   const [y, m, d] = isoDate.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
     weekday: "short",
+  });
+}
+
+/** Full weekday label, e.g. "Monday". */
+export function weekdayLabelFull(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
+    weekday: "long",
   });
 }
 
