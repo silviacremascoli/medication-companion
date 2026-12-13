@@ -10,13 +10,7 @@
 
 .mc-app {
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  color: var(--cui-color-text, #202124);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
-  --cui-gradient-from: var(--cui-color-background, #f6fafc);
-  --cui-gradient-to: var(--cui-color-background-secondary, #e3f1f7);
 }
 
 /* Skip link: visually hidden until focused */
@@ -25,12 +19,7 @@
   left: 16px;
   top: -48px;
   z-index: 30;
-  padding: 8px 16px;
-  border-radius: var(--cui-border-radius-md, 6px);
   background: var(--cui-button-primary-background, var(--cui-color-primary, #56899d));
-  color: var(--cui-color-text-inverse, #ffffff);
-  font-weight: 600;
-  text-decoration: none;
   transition: top var(--cui-transition-fast, all 0.1s ease);
 }
 
@@ -46,22 +35,28 @@
   border-radius: var(--cui-border-radius-sm, 4px);
 }
 
-/* Keep the main landmark's focus ring clear of the sticky header.
-   The :focus-visible outline is drawn outside the border box
-   (2px width + 2px offset), so without this margin the top segment
-   of the ring is painted over by the header. */
 .mc-main {
   flex: 1;
-  margin-top: 6px;
 }
 
-/* Header: sticky frosted bar */
+/* The page gradient lives on the body so it always covers the full
+   viewport; fixed attachment keeps it steady while scrolling (the zero
+   margin comes from cui-m-0 on the <body> tag in index.html) */
+body {
+  overflow-x: clip;
+  background: linear-gradient(
+    to bottom,
+    var(--cui-color-background, #f6fafc),
+    var(--cui-color-background-secondary, #e3f1f7)
+  );
+  background-attachment: fixed;
+}
+
+/* Header: sticky frosted bar spanning the full viewport width */
 .mc-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: 14px 4px;
-  margin: 0 -4px;
   background: color-mix(
     in srgb,
     var(--cui-color-background, #f6fafc) 82%,
@@ -69,12 +64,26 @@
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s;
+}
+
+/* Smooth hide-on-scroll: while scrolling down the header slides up out of
+   view (toggled via .mc-header--hidden from App.tsx), so at high zoom (400%)
+   the stacked nav doesn't cover the content; it slides back on scroll up or
+   at the top of the page. visibility is delayed so the header also leaves
+   the tab order only once it has fully slid out of view. */
+.mc-header--hidden {
+  transform: translateY(-110%);
+  visibility: hidden;
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0.35s;
 }
 
 .mc-header__brand {
-  font-size: 1.25rem;
   letter-spacing: -0.01em;
-  color: var(--cui-color-primary-text, var(--cui-color-primary, #386477));
 }
 
 .mc-header__brand::before {
@@ -90,71 +99,20 @@
   box-shadow: var(--cui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
 }
 
-.mc-nav {
-  list-style: none;
-  margin: 0;
-}
-
-/* Typography helpers */
-.mc-page-title {
-  margin: 0 0 16px;
-}
-
-.mc-page-title__sub {
-  color: var(--cui-color-text-light, #4b5055);
-}
-
-.mc-summary {
-  color: var(--cui-color-secondary-text, #3f6474);
-}
-
-.mc-section__title {
-  margin: 0 0 10px;
-}
-
-/* Lists */
-.mc-intake-list,
-.mc-med-list,
-.mc-times-list,
-.mc-adherence {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.mc-intake {
-  transition: background var(--cui-transition-fast, all 0.1s ease);
-}
-
-.mc-intake:hover {
-  background: var(--cui-color-background, #f6fafc);
-}
-
 .mc-intake__time {
   font-variant-numeric: tabular-nums;
 }
 
-.mc-intake--taken .mc-intake__name {
-  color: var(--cui-color-text-light, #4b5055);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
+/* On mobile the checkbox sits under the text, so non-last rows need more
+   space below it; the last row keeps cui-pb-0 to close the card evenly */
+@media (max-width: 575.98px) {
+  .mc-intake:not(:last-child) {
+    padding-bottom: var(--cui-spacing-16, 16px);
+  }
 }
 
-.mc-intake--taken .mc-intake__time {
-  color: var(--cui-color-success, #2e7d4f);
-}
-
-.mc-intake--missed .mc-intake__time {
-  color: var(--cui-color-danger, #a4262c);
-}
-
-/* Medication cards — hover lift */
-.mc-med-card {
-  transition:
-    box-shadow var(--cui-transition-normal, all 0.2s ease),
-    transform var(--cui-transition-normal, all 0.2s ease);
-}
-
+/* Medication cards — hover lift (the transition itself is cui-transition-normal
+   in the JSX) */
 .mc-med-card:hover {
   box-shadow: var(--cui-shadow-md, 0 4px 10px rgba(0, 0, 0, 0.08));
   transform: translateY(-1px);
@@ -165,39 +123,41 @@
   grid-template-columns: 110px 1fr 48px;
 }
 
-.mc-adherence__date {
-  color: var(--cui-color-text-light, #4b5055);
-}
-
 .mc-adherence__track {
   height: 12px;
 }
 
+/* The fill's width transition is cui-transition-normal in the JSX */
 .mc-adherence__fill {
   background: linear-gradient(
     90deg,
     var(--cui-color-primary, #56899d),
     var(--cui-color-primary-hover, #46768a)
   );
-  transition: width var(--cui-transition-normal, all 0.2s ease);
 }
 
 .mc-adherence__value {
   font-variant-numeric: tabular-nums;
 }
 
-/* App toast (aria-live region) */
+/* Only the max-height reset remains here; everything else on the menu
+   modal/overlay is cui- utilities in the JSX */
+.mc-menu-overlay {
+  align-items: flex-start;
+}
+
+.mc-menu-modal {
+  max-height: none;
+}
+
+/* App toast (aria-live region) — radius, shadow, weight, padding and the
+   theme-derived colors (cui-bg-text / cui-text-background) come from cui-
+   utilities in the JSX */
 .mc-toast {
   position: fixed;
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  background: #14181c;
-  color: #f5f7f8;
-  border-radius: var(--cui-border-radius-pill, 20px);
-  padding: 12px 22px;
-  box-shadow: var(--cui-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.18));
-  font-weight: 600;
   z-index: 20;
   max-width: 90vw;
 }
