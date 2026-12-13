@@ -20,6 +20,7 @@ interface MedicationsViewProps {
   medications: Medication[];
   onSave: (medication: Medication) => void;
   onDelete: (id: string) => void;
+  onResetAll: () => void;
 }
 
 interface TimeEntry {
@@ -82,6 +83,7 @@ export function MedicationsView({
   medications,
   onSave,
   onDelete,
+  onResetAll,
 }: MedicationsViewProps) {
   const [draft, setDraft] = useState<DraftState | null>(null);
   const { notify } = useToast();
@@ -202,6 +204,16 @@ export function MedicationsView({
           </li>
         ))}
       </ul>
+
+      <div className="cui-mt-32 cui-pt-16 cui-border-t cui-border-light">
+        <Typography variant="body2" color="text-light" className="cui-mb-8">
+          Erase everything stored on this device: all medications and intake
+          records.
+        </Typography>
+        <Button type="button" variant="danger" onClick={onResetAll}>
+          Clear all data
+        </Button>
+      </div>
 
       <Modal
         isOpen={draft !== null}

@@ -113,6 +113,7 @@ function MedicationCompanion() {
             medications={medications}
             onSave={saveMedication}
             onDelete={deleteMedication}
+            onResetAll={resetAll}
           />
         );
       case "overview":
@@ -122,7 +123,7 @@ function MedicationCompanion() {
 
   return (
     <div
-      className="mc-app cui-max-w-750 cui-mx-auto cui-px-16 cui-pb-48 cui-bg-gradient cui-bg-gradient-to-b"
+      className="mc-app cui-max-w-750 cui-mx-auto cui-px-16 cui-pb-24 cui-bg-gradient cui-bg-gradient-to-b"
     >
       <a href="#main" className="mc-skip-link">
         Skip to main content
@@ -178,19 +179,27 @@ function MedicationCompanion() {
       </main>
 
       <footer className="cui-mt-48 cui-pt-16 cui-border-t cui-border-light">
-        <Typography variant="body2" color="text-light">
+        <Typography variant="body2" color="text-light" className="cui-text-center">
           All data stays on your device. This app is a self-management aid
           and does not replace medical advice.
         </Typography>
-        <Button
-          type="button"
-          variant="ghost"
-          size="small"
-          className="cui-text-danger cui-underline cui-mt-16 cui-px-0"
-          onClick={resetAll}
+        <Typography
+          variant="body2"
+          color="text-light"
+          className="cui-mt-8 cui-text-center"
         >
-          Clear all data
-        </Button>
+          Coded by Silvia Cremascoli and open-sourced on{" "}
+          <a
+            href="https://github.com/silviacremascoli/medication-companion"
+            target="_blank"
+            rel="noreferrer"
+            title="GitHub repository of Medication Companion"
+            className="cui-underline"
+          >
+            GitHub
+          </a>
+          .
+        </Typography>
       </footer>
     </div>
   );
