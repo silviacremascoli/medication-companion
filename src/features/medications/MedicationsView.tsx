@@ -2,6 +2,7 @@ import { SubmitEvent, useId, useState } from "react";
 import {
   Button,
   Card,
+  Fieldset,
   Input,
   Label,
   Modal,
@@ -21,6 +22,11 @@ interface MedicationsViewProps {
   onDelete: (id: string) => void;
 }
 
+interface TimeEntry {
+  id: string;
+  value: string;
+}
+
 interface DraftState {
   editingId: string | null;
   name: string;
@@ -28,7 +34,7 @@ interface DraftState {
   doseUnit: string;
   form: MedicationForm;
   customForm: string;
-  times: string[];
+  times: TimeEntry[];
 }
 
 const EMPTY_DRAFT: DraftState = {
@@ -38,7 +44,7 @@ const EMPTY_DRAFT: DraftState = {
   doseUnit: "",
   form: "tablet",
   customForm: "",
-  times: ["08:00"],
+  times: [{ id: newTimeId(), value: "08:00" }],
 };
 
 const FORM_OPTIONS = Object.entries(MEDICATION_FORM_LABELS).map(
@@ -66,6 +72,12 @@ function newId() {
     .slice(2, 8)}`;
 }
 
+function newTimeId() {
+  return `time-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}`;
+}
+
 export function MedicationsView({
   medications,
   onSave,
@@ -88,7 +100,7 @@ export function MedicationsView({
       doseUnit: unit,
       form: med.form,
       customForm: med.customForm ?? "",
-      times: [...med.times],
+      times: med.times.map((value) => ({ id: newTimeId(), value })),
     });
   };
 
@@ -97,7 +109,10 @@ export function MedicationsView({
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!draft) return;
-    const times = draft.times.filter(Boolean).sort();
+    const times = draft.times
+      .map((entry) => entry.value)
+      .filter(Boolean)
+      .sort();
     const dose = [draft.doseQuantity.trim(), draft.doseUnit.trim()]
       .filter(Boolean)
       .join(" ");
@@ -126,7 +141,7 @@ export function MedicationsView({
     draft.name.trim() !== "" &&
     draft.doseQuantity.trim() !== "" &&
     (draft.form !== "other" || draft.customForm.trim() !== "") &&
-    draft.times.some(Boolean);
+    draft.times.some((entry) => entry.value);
 
   return (
     <div>
@@ -288,25 +303,31 @@ export function MedicationsView({
                 />
               </div>
             )}
-            <fieldset className="cui-flex cui-flex-col cui-gap-10 cui-m-0 cui-p-0 cui-border-0">
-              <legend className="cui-font-normal cui-p-0 cui-mb-4">
-                Scheduled times
-              </legend>
+            <Fieldset
+              legend="Scheduled times"
+              className="cui-flex cui-flex-col cui-gap-10"
+            >
               <ul className="mc-times-list">
-                {draft.times.map((time, index) => (
+                {draft.times.map((entry, index) => (
                   <li
-                    key={index}
+                    key={entry.id}
                     className="cui-flex cui-gap-8 cui-mb-8 cui-items-center cui-flex-wrap"
                   >
                     <Input
                       type="time"
                       label={`Time ${index + 1}`}
-                      value={time}
+                      value={entry.value}
                       onChange={(e) => {
-                        const times = [...draft.times];
-                        times[index] = (
-                          e as React.ChangeEvent<HTMLInputElement>
-                        ).target.value;
+                        const times = draft.times.map((t, i) =>
+                          i === index
+                            ? {
+                                ...t,
+                                value: (
+                                  e as React.ChangeEvent<HTMLInputElement>
+                                ).target.value,
+                              }
+                            : t
+                        );
                         setDraft({ ...draft, times });
                       }}
                     />
@@ -330,12 +351,15 @@ export function MedicationsView({
               <Button
                 variant="outline"
                 onClick={() =>
-                  setDraft({ ...draft, times: [...draft.times, ""] })
+                  setDraft({
+                    ...draft,
+                    times: [...draft.times, { id: newTimeId(), value: "" }],
+                  })
                 }
               >
                 Add time
               </Button>
-            </fieldset>
+            </Fieldset>
             <div className="cui-flex cui-justify-end cui-gap-10">
               <Button variant="ghost" onClick={close}>
                 Cancel
