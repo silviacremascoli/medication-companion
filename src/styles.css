@@ -17,47 +17,6 @@
   --cui-gradient-to: var(--cui-color-background-secondary, #e3f1f7);
 }
 
-.mc-app[data-cui-mode="dark"] {
-  color-scheme: dark;
-  --cui-color-background: #10181d;
-  --cui-color-background-secondary: #1a252c;
-  --cui-color-surface: #1c262e;
-  --cui-color-text: #e8eef2;
-  --cui-color-text-light: #a9b6bf;
-  --cui-color-text-inverse: #ffffff;
-  --cui-color-border: #3a4a55;
-  --cui-color-border-light: #2c3944;
-  --cui-input-background: #1c262e;
-  --cui-color-primary: #6fa3bd;
-  --cui-color-primary-hover: #8fc0d8;
-  --cui-color-primary-active: #a9d2e4;
-  --cui-color-primary-text: #8fc0d8;
-  --cui-color-primary-border: #6fa3bd;
-  --cui-color-secondary: #24404e;
-  --cui-color-secondary-text: #a9c9d8;
-  --cui-color-success: #5cb87f;
-  --cui-color-danger: #e06060;
-  --cui-color-danger-text: #ff9a9a;
-  --cui-button-primary-background: #46768a;
-  --cui-button-primary-border-color: #46768a;
-  --cui-button-primary-hover-background: #3f6d80;
-  --cui-button-primary-hover-border-color: #3f6d80;
-  --cui-button-primary-focus-background: #46768a;
-  --cui-button-primary-focus-border-color: #8fc0d8;
-  --cui-button-primary-active-background: #386477;
-  --cui-button-primary-active-border-color: #386477;
-}
-
-/* Page background matches the app theme */
-body:has(.mc-app[data-cui-mode="light"]) {
-  background-color: var(--cui-color-background, #f6fafc);
-}
-
-body:has(.mc-app[data-cui-mode="dark"]) {
-  background-color: #10181d;
-  color-scheme: dark;
-}
-
 /* Skip link: visually hidden until focused */
 .mc-skip-link {
   position: absolute;
