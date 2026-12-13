@@ -1,6 +1,6 @@
 # Medication Companion
 
-An accessible, privacy-first web application that helps people manage their daily medication: a clear daily schedule with missed-dose indication, one-tap intake confirmation, a personal medication plan, and a seven-day adherence overview with an exportable summary for doctor visits. Light and dark mode
+An accessible, privacy-first web application that helps people manage their daily medication: a clear daily schedule with missed-dose indication, one-tap intake confirmation, a personal medication plan, and an adherence overview (7 or 30 days, switchable) with an exportable summary for doctor visits. Light and dark mode
 included.
 
 Built with React and TypeScript, on top of my own open-source component library, [@silviacremascoli/core-ui](https://github.com/silviacremascoli/core-ui-library) (framework-agnostic components with React, Vue and Twig bindings and a [Storybook](https://storybook-components-library.netlify.app)). Every button, card, input, select, checkbox, fieldset and modal in this app is a core-ui component.
@@ -20,7 +20,7 @@ Design consequences drawn from this persona:
 - Large text, high-contrast colours and large touch targets, since many users in this group have reduced vision or dexterity.
 - No login and no cloud: data never leaves the device. Trust is the primary feature of any health application.
 - A daily view that answers "what do I still have to take today?" at a single glance.
-- A seven-day overview framed as a reflection aid for conversations with care professionals, not as a score or a game — with a one-click export of a plain-text summary to bring to the next appointment.
+- A 7- or 30-day adherence overview (switchable in the view) framed as a reflection aid for conversations with care professionals, not as a score or a game — with a one-click export of a plain-text summary to bring to the next appointment.
 - A missed-dose indicator: scheduled times that have passed without a confirmation are marked "Missed" in the daily view, so the screen always answers "what do I still have to take today?" honestly.
 
 ## Accessibility
@@ -48,15 +48,19 @@ There is no backend and no tracking. All data is stored in the browser's `localS
 ```
 src/
   app/           Application-level components (aria-live toast)
-  lib/           Framework-free helpers: localStorage hook, date utilities
+  lib/           Framework-free helpers, fully unit-tested: localStorage hook, date utilities, adherence calculations, missed-dose rule
   features/
     today/       The daily schedule with one-tap intake confirmation
     medications/ The personal medication plan (add, edit, remove)
-    overview/    The seven-day adherence reflection view
+    overview/    The adherence reflection view (7 or 30 days)
   App.tsx        Application shell, state management, navigation
 ```
 
 Every interactive element is a core-ui component: Button (navigation, actions), Card (sections), Input and Label (form fields), Select (medication form), Fieldset (the scheduled-times group), Checkbox (intake confirmation), Modal (add/edit dialog). The component library is a direct GitHub dependency in `package.json`, so the app doubles as a real-world consumer of the library and its Storybook-documented components.
+
+## Testing
+
+The domain logic is unit-tested with [Vitest](https://vitest.dev) (`npm test`): the date utilities (ISO formatting, day ranges, weekday and day-part labels), the adherence calculations (per-day aggregation, rounding and the 100% cap), and the missed-dose rule, including its boundary case — a dose due in the current minute is still open, and is reported "Missed" only from the next minute on. The rules live as small pure functions in `src/lib/`, so the tested code is exactly the code the views run.
 
 ## Getting started
 
@@ -65,6 +69,7 @@ npm install             # installs core-ui-library from GitHub
 npm run dev             # start the dev server
 npm run build           # type-check and build for production
 npm run preview         # preview the production build
+npm test                # run the unit tests
 npm run update:core-ui  # pull the latest core-ui-library from the main branch
 ```
 
@@ -75,7 +80,7 @@ Possible next steps, in line with a user-centred process:
 1. Usability evaluation with real users in the target group (older adults, informal caregivers), and iteration on the findings.
 2. Localisation into German and Italian; the UI text is already isolated for this purpose.
 3. Optional reminders (via device notifications) designed so that they remain strictly opt-in.
-4. An appointment preparation view: a structured summary the user can bring to their next doctor's visit — partially shipped as the exportable seven-day summary on the Overview page.
+4. An appointment preparation view: a structured summary the user can bring to their next doctor's visit — partially shipped as the exportable summary on the Overview page.
 
 ## Relation to digital health research
 
