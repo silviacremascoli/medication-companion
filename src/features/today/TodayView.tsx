@@ -62,7 +62,7 @@ export function TodayView({
         <Typography
           variant="body1"
           weight="medium"
-          className="mc-summary cui-inline-flex cui-items-center cui-mb-16 cui-px-12 cui-py-6 cui-bg-secondary cui-rounded-full"
+          className="mc-summary cui-inline-flex cui-items-center cui-justify-center cui-text-center cui-mb-16 cui-px-24 cui-py-12 cui-bg-secondary cui-rounded-full"
           aria-live="polite"
         >
           {remaining === 0
@@ -84,13 +84,18 @@ export function TodayView({
               {DAY_PART_LABELS[part]}
             </Typography>
             <ul className="mc-intake-list">
-              {items.map(({ medication, time }) => {
+              {items.map(({ medication, time }, index) => {
                 const taken = isTaken(medication.id, time);
                 const missed = !taken && time < nowHM;
+                const isLast = index === items.length - 1;
                 return (
                   <li
                     key={`${medication.id}-${time}`}
-                    className={`mc-intake cui-flex cui-items-center cui-justify-between cui-gap-12 cui-px-10 cui-py-12 cui-border-b cui-border-light cui-rounded-md${
+                    className={`mc-intake cui-flex cui-flex-col cui-items-start cui-gap-8 cui-px-10 cui-border-light cui-rounded-md ${
+                      isLast
+                        ? "cui-pt-12 cui-pb-0 cui-border-b-0"
+                        : "cui-py-12 cui-border-b"
+                    }${
                       taken ? " mc-intake--taken" : ""
                     }${missed ? " mc-intake--missed" : ""}`}
                   >
@@ -135,6 +140,7 @@ export function TodayView({
                       onChange={() => onToggle(medication, time)}
                       label={taken ? "Taken" : "Mark as taken"}
                       aria-label={`${medication.name} at ${time}`}
+                      className="cui-text-nowrap"
                     />
                   </li>
                 );

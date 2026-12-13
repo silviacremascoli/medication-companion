@@ -128,7 +128,7 @@ function MedicationCompanion() {
       <a href="#main" className="mc-skip-link">
         Skip to main content
       </a>
-      <header className="mc-header cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-border-b cui-border-light">
+      <header className="mc-header cui-flex cui-flex-col cui-flex-wrap cui-items-center cui-justify-center cui-flex-row-sm cui-justify-between-sm cui-gap-12 cui-border-b cui-border-light">
         <Typography
           className="mc-header__brand cui-flex cui-items-center cui-gap-10 cui-m-0"
           variant="h6"
@@ -136,9 +136,9 @@ function MedicationCompanion() {
         >
           Medication Companion
         </Typography>
-        <div className="cui-flex cui-items-center cui-gap-8">
+        <div className="cui-flex cui-flex-wrap cui-items-center cui-justify-center cui-gap-8">
           <nav aria-label="Main navigation">
-            <ul className="mc-nav cui-flex cui-gap-4 cui-p-4 cui-rounded-full">
+            <ul className="mc-nav cui-flex cui-flex-wrap cui-gap-4 cui-p-4 cui-pr-0 cui-rounded-full">
               {NAV.map((item) => (
                 <li key={item.id}>
                   <Button
@@ -153,24 +153,27 @@ function MedicationCompanion() {
               ))}
             </ul>
           </nav>
-          <Button
-            variant="outline"
-            size="small"
-            ariaLabel={
-              mode === "dark"
-                ? "Switch to light mode"
-                : "Switch to dark mode"
-            }
-            onClick={() => {
-              const next = mode === "dark" ? "light" : "dark";
-              setMode(next);
-              notify(
-                next === "dark" ? "Dark mode on." : "Light mode on."
-              );
-            }}
-          >
-            {mode === "dark" ? "Light mode" : "Dark mode"}
-          </Button>
+          <div className="cui-flex cui-items-center cui-border-l-0 cui-border-l-sm cui-border-light cui-pl-12 cui-ml-4">
+            <Button
+              variant="outline"
+              size="small"
+              className="cui-text-nowrap"
+              ariaLabel={
+                mode === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
+              onClick={() => {
+                const next = mode === "dark" ? "light" : "dark";
+                setMode(next);
+                notify(
+                  next === "dark" ? "Dark mode on." : "Light mode on."
+                );
+              }}
+            >
+              {mode === "dark" ? "Light mode" : "Dark mode"}
+            </Button>
+          </div>
         </div>
       </header>
 
