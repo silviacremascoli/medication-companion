@@ -148,14 +148,14 @@ export function MedicationsView({
   return (
     <div>
       <div className="cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-mb-24">
-        <Typography variant="h1" className="mc-page-title cui-mb-16">
+        <Typography variant="h1" className="cui-m-0 cui-mb-16">
           Medications
         </Typography>
         <Button onClick={openAdd}>Add medication</Button>
       </div>
 
       {medications.length === 0 && (
-        <Card>
+        <Card size="large">
           <Typography variant="body1">
             Your medication list is empty. Use the “Add medication” button
             to create your personal plan.
@@ -163,13 +163,13 @@ export function MedicationsView({
         </Card>
       )}
 
-      <ul className="mc-med-list">
+      <ul className="mc-med-list cui-list-none cui-m-0 cui-p-0">
         {medications.map((med) => (
           <li
             key={med.id}
-            className="mc-med-card cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-bg-surface cui-border cui-border-light cui-rounded-lg cui-p-16 cui-mb-12 cui-shadow-sm"
+            className="mc-med-card cui-transition-normal cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-bg-surface cui-border cui-border-light cui-rounded-lg cui-p-16 cui-mb-16 cui-shadow-sm"
           >
-            <div>
+            <div className="cui-w-full">
               <Typography variant="h3" className="cui-m-0">
                 {med.name}
               </Typography>
@@ -205,15 +205,22 @@ export function MedicationsView({
         ))}
       </ul>
 
-      <div className="cui-mt-32 cui-pt-16 cui-border-t cui-border-light">
-        <Typography variant="body2" color="text-light" className="cui-mb-8">
+      <Card
+        className="cui-mt-16 cui-shadow-sm"
+        variant="tinted"
+        size="large"
+      >
+        <Typography variant="h2" className="cui-m-0 cui-mb-10">
+          Start over
+        </Typography>
+        <Typography variant="body2" color="text-light" className="cui-mb-16">
           Erase everything stored on this device: all medications and intake
           records.
         </Typography>
         <Button type="button" variant="danger" onClick={onResetAll}>
           Clear all data
         </Button>
-      </div>
+      </Card>
 
       <Modal
         isOpen={draft !== null}
@@ -319,7 +326,7 @@ export function MedicationsView({
               legend="Scheduled times"
               className="cui-flex cui-flex-col cui-gap-10"
             >
-              <ul className="mc-times-list">
+              <ul className="mc-times-list cui-list-none cui-m-0 cui-p-0">
                 {draft.times.map((entry, index) => (
                   <li
                     key={entry.id}
