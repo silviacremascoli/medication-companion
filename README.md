@@ -3,7 +3,7 @@
 An accessible, privacy-first web application that helps people manage their daily medication: a clear daily schedule with missed-dose indication, one-tap intake confirmation, a personal medication plan, and a seven-day adherence overview with an exportable summary for doctor visits. Light and dark mode
 included.
 
-Built with React and TypeScript, on top of my own open-source component library, [@silviacremascoli/core-ui](https://github.com/silviacremascoli/core-ui-library) (framework-agnostic components with React, Vue and Twig bindings and a [Storybook](https://github.com/silviacremascoli/core-ui-library)). Every button, card, input, select, checkbox, fieldset and modal in this app is a core-ui component.
+Built with React and TypeScript, on top of my own open-source component library, [@silviacremascoli/core-ui](https://github.com/silviacremascoli/core-ui-library) (framework-agnostic components with React, Vue and Twig bindings and a [Storybook](https://storybook-components-library.netlify.app)). Every button, card, input, select, checkbox, fieldset and modal in this app is a core-ui component.
 
 **Live demo:** https://your-medication-companion.netlify.app/
 
