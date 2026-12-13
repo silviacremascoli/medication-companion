@@ -122,17 +122,12 @@
   padding: 0;
 }
 
-/* Today: intake rows — hover state and divider cleanup */
 .mc-intake {
   transition: background var(--cui-transition-fast, all 0.1s ease);
 }
 
 .mc-intake:hover {
   background: var(--cui-color-background, #f6fafc);
-}
-
-.mc-intake:last-child {
-  border-bottom: none;
 }
 
 .mc-intake__time {
