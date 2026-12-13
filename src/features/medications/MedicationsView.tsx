@@ -1,4 +1,4 @@
-import { FormEvent, useId, useState } from "react";
+import { SubmitEvent, useId, useState } from "react";
 import {
   Button,
   Card,
@@ -6,7 +6,8 @@ import {
   Label,
   Modal,
   Select,
-} from "@silviacremascoli/core-ui/react";
+  Typography,
+} from "core-ui-library/react";
 import { useToast } from "../../app/Toast";
 import {
   MEDICATION_FORM_LABELS,
@@ -23,22 +24,41 @@ interface MedicationsViewProps {
 interface DraftState {
   editingId: string | null;
   name: string;
-  dose: string;
+  doseQuantity: string;
+  doseUnit: string;
   form: MedicationForm;
+  customForm: string;
   times: string[];
 }
 
 const EMPTY_DRAFT: DraftState = {
   editingId: null,
   name: "",
-  dose: "",
+  doseQuantity: "",
+  doseUnit: "",
   form: "tablet",
+  customForm: "",
   times: ["08:00"],
 };
 
 const FORM_OPTIONS = Object.entries(MEDICATION_FORM_LABELS).map(
   ([value, label]) => ({ value, label })
 );
+
+const DOSE_UNIT_OPTIONS = [
+  { value: "mg", label: "mg" },
+  { value: "g", label: "g" },
+  { value: "mcg", label: "mcg" },
+  { value: "ml", label: "ml" },
+  { value: "IU", label: "IU" },
+];
+
+/** Splits a stored dose like "200 mg" or "1" into quantity and unit. */
+function parseDose(dose: string): { quantity: string; unit: string } {
+  const match = dose.trim().match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (!match) return { quantity: dose.trim(), unit: "" };
+  return { quantity: match[1], unit: match[2] ?? "" };
+}
 
 function newId() {
   return `med-${Date.now().toString(36)}-${Math.random()
@@ -55,30 +75,42 @@ export function MedicationsView({
   const { notify } = useToast();
   const nameId = useId();
   const doseId = useId();
+  const customFormId = useId();
 
   const openAdd = () => setDraft({ ...EMPTY_DRAFT });
 
-  const openEdit = (med: Medication) =>
+  const openEdit = (med: Medication) => {
+    const { quantity, unit } = parseDose(med.dose);
     setDraft({
       editingId: med.id,
       name: med.name,
-      dose: med.dose,
+      doseQuantity: quantity,
+      doseUnit: unit,
       form: med.form,
+      customForm: med.customForm ?? "",
       times: [...med.times],
     });
+  };
 
   const close = () => setDraft(null);
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!draft) return;
     const times = draft.times.filter(Boolean).sort();
-    if (!draft.name.trim() || times.length === 0) return;
+    const dose = [draft.doseQuantity.trim(), draft.doseUnit.trim()]
+      .filter(Boolean)
+      .join(" ");
+    if (!draft.name.trim() || !draft.doseQuantity.trim() || times.length === 0)
+      return;
+    if (draft.form === "other" && !draft.customForm.trim()) return;
     onSave({
       id: draft.editingId ?? newId(),
       name: draft.name.trim(),
-      dose: draft.dose.trim(),
+      dose,
       form: draft.form,
+      customForm:
+        draft.form === "other" ? draft.customForm.trim() : undefined,
       times,
     });
     notify(
@@ -90,35 +122,54 @@ export function MedicationsView({
   };
 
   const formValid =
-    draft !== null && draft.name.trim() !== "" && draft.times.some(Boolean);
+    draft !== null &&
+    draft.name.trim() !== "" &&
+    draft.doseQuantity.trim() !== "" &&
+    (draft.form !== "other" || draft.customForm.trim() !== "") &&
+    draft.times.some(Boolean);
 
   return (
     <div>
-      <div className="mc-page-head">
-        <h1 className="mc-page-title">Medications</h1>
+      <div className="cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-mb-24">
+        <Typography variant="h1" className="mc-page-title cui-mb-16">
+          Medications
+        </Typography>
         <Button onClick={openAdd}>Add medication</Button>
       </div>
 
       {medications.length === 0 && (
         <Card>
-          <p>
+          <Typography variant="body1">
             Your medication list is empty. Use the “Add medication” button
             to create your personal plan.
-          </p>
+          </Typography>
         </Card>
       )}
 
       <ul className="mc-med-list">
         {medications.map((med) => (
-          <li key={med.id} className="mc-med-card">
+          <li
+            key={med.id}
+            className="mc-med-card cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-bg-surface cui-border cui-border-light cui-rounded-lg cui-p-16 cui-mb-12 cui-shadow-sm"
+          >
             <div>
-              <h2 className="mc-med-card__name">{med.name}</h2>
-              <p className="mc-med-card__meta">
-                {med.dose} · {MEDICATION_FORM_LABELS[med.form]} ·{" "}
+              <Typography variant="h3" className="cui-m-0">
+                {med.name}
+              </Typography>
+              <Typography
+                variant="body2"
+                color="text-light"
+                className="cui-mt-4"
+              >
+                {med.dose} ·{" "}
+                {med.form === "other" && med.customForm
+                  ? med.customForm
+                  : MEDICATION_FORM_LABELS[med.form]}{" "}
+                ·{" "}
                 {[...med.times].sort().join(", ")}
-              </p>
+              </Typography>
             </div>
-            <div className="mc-med-card__actions">
+            <div className="cui-flex cui-gap-8 cui-flex-wrap">
               <Button variant="outline" onClick={() => openEdit(med)}>
                 Edit
               </Button>
@@ -143,8 +194,11 @@ export function MedicationsView({
         title={draft?.editingId ? "Edit medication" : "Add medication"}
       >
         {draft && (
-          <form onSubmit={submit} className="mc-form">
-            <div className="mc-field">
+          <form
+            onSubmit={submit}
+            className="cui-flex cui-flex-col cui-gap-12"
+          >
+            <div className="cui-flex cui-flex-col cui-gap-6 cui-m-0 cui-p-0 cui-border-0">
               <Label htmlFor={nameId}>Name</Label>
               <Input
                 id={nameId}
@@ -163,25 +217,44 @@ export function MedicationsView({
                 }
               />
             </div>
-            <div className="mc-field">
-              <Label htmlFor={doseId}>Dose, e.g. 1 tablet (200 mg)</Label>
-              <Input
-                id={doseId}
-                label="Dose"
-                value={draft.dose}
-                autoComplete="off"
-                placeholder="e.g. 1 tablet (200 mg)"
-                fullWidth
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    dose: (e as React.ChangeEvent<HTMLInputElement>).target
-                      .value,
-                  })
-                }
-              />
+            <div className="cui-flex cui-flex-col cui-gap-6 cui-m-0 cui-p-0 cui-border-0">
+              <Label>Dose</Label>
+              <div className="cui-flex cui-gap-8 cui-items-end">
+                <div className="cui-flex cui-flex-col cui-gap-2 cui-flex-1">
+                  <Label htmlFor={doseId} size="small" weight="medium">
+                    Quantity
+                  </Label>
+                  <Input
+                    id={doseId}
+                    label="Quantity"
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={draft.doseQuantity}
+                    required
+                    autoComplete="off"
+                    placeholder="e.g. 200"
+                    fullWidth
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        doseQuantity: (e as React.ChangeEvent<HTMLInputElement>)
+                          .target.value,
+                      })
+                    }
+                  />
+                </div>
+                <Select
+                  label="Unit"
+                  value={draft.doseUnit}
+                  options={DOSE_UNIT_OPTIONS}
+                  onChange={(value) =>
+                    setDraft({ ...draft, doseUnit: value })
+                  }
+                />
+              </div>
             </div>
-            <div className="mc-field">
+            <div className="cui-flex cui-flex-col cui-gap-6 cui-m-0 cui-p-0 cui-border-0">
               <Select
                 label="Form"
                 value={draft.form}
@@ -192,11 +265,39 @@ export function MedicationsView({
                 }
               />
             </div>
-            <fieldset className="mc-field mc-fieldset">
-              <legend className="mc-legend">Scheduled times</legend>
+            {draft.form === "other" && (
+              <div className="cui-flex cui-flex-col cui-gap-6 cui-m-0 cui-p-0 cui-border-0">
+                <Label htmlFor={customFormId} size="small" weight="medium">
+                  Custom form
+                </Label>
+                <Input
+                  id={customFormId}
+                  label="Custom form"
+                  value={draft.customForm}
+                  required
+                  autoComplete="off"
+                  placeholder="e.g. Suppository"
+                  fullWidth
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      customForm: (e as React.ChangeEvent<HTMLInputElement>)
+                        .target.value,
+                    })
+                  }
+                />
+              </div>
+            )}
+            <fieldset className="cui-flex cui-flex-col cui-gap-10 cui-m-0 cui-p-0 cui-border-0">
+              <legend className="cui-font-normal cui-p-0 cui-mb-4">
+                Scheduled times
+              </legend>
               <ul className="mc-times-list">
                 {draft.times.map((time, index) => (
-                  <li key={index}>
+                  <li
+                    key={index}
+                    className="cui-flex cui-gap-8 cui-mb-8 cui-items-center cui-flex-wrap"
+                  >
                     <Input
                       type="time"
                       label={`Time ${index + 1}`}
@@ -235,7 +336,7 @@ export function MedicationsView({
                 Add time
               </Button>
             </fieldset>
-            <div className="mc-form__actions">
+            <div className="cui-flex cui-justify-end cui-gap-10">
               <Button variant="ghost" onClick={close}>
                 Cancel
               </Button>

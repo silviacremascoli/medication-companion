@@ -1,5 +1,6 @@
-import { Card } from "@silviacremascoli/core-ui/react";
-import { dayLabel, lastNDates, weekdayLabel } from "../../lib/date";
+import { Button, Card, Typography } from "core-ui-library/react";
+import { useToast } from "../../app/Toast";
+import { dayLabel, lastNDates, todayISO, weekdayLabel } from "../../lib/date";
 import { IntakeLog, Medication } from "../../types";
 
 interface OverviewViewProps {
@@ -12,6 +13,7 @@ interface OverviewViewProps {
  * Scheduled = current plan applied per day; taken = recorded intakes.
  */
 export function OverviewView({ medications, log }: OverviewViewProps) {
+  const { notify } = useToast();
   const scheduledPerDay = medications.reduce(
     (sum, med) => sum + med.times.length,
     0
@@ -31,33 +33,76 @@ export function OverviewView({ medications, log }: OverviewViewProps) {
     return { date, taken, scheduled, percent };
   });
 
+  const exportSummary = () => {
+    const lines: string[] = [
+      "Medication Companion — 7-day adherence summary",
+      `Generated on ${todayISO()}`,
+      "",
+      "Medications:",
+      ...medications.map(
+        (med) => `- ${med.name} ${med.dose} at ${[...med.times].sort().join(", ")}`
+      ),
+      "",
+      "Daily adherence:",
+      ...days.map(
+        (day) =>
+          `${weekdayLabel(day.date)} ${dayLabel(day.date)}: ${day.taken}/${day.scheduled} intakes (${day.percent}%)`
+      ),
+      "",
+      "Personal reflection aid, not a medical assessment.",
+    ];
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/plain;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `medication-summary-${todayISO()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("Summary exported as a text file.");
+  };
+
   return (
     <div>
-      <h1 className="mc-page-title">
-        Overview <span className="mc-page-title__sub">last 7 days</span>
-      </h1>
+      <div className="cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-mb-16">
+        <Typography variant="h1" className="mc-page-title cui-mb-0">
+          Overview{" "}
+          <span className="mc-page-title__sub cui-block cui-text-base cui-font-normal">
+            last 7 days
+          </span>
+        </Typography>
+        <Button variant="outline" onClick={exportSummary}>
+          Export summary
+        </Button>
+      </div>
 
       {scheduledPerDay === 0 ? (
         <Card>
-          <p>
+          <Typography variant="body1">
             Add medications to your plan first; the overview will then show
             your adherence over the last seven days.
-          </p>
+          </Typography>
         </Card>
       ) : (
-        <Card className="mc-section" variant="tinted">
-          <h2 className="mc-section__title">Daily adherence</h2>
+        <Card className="cui-mb-16 cui-shadow-sm" variant="tinted">
+          <Typography variant="h2" className="mc-section__title cui-mb-10">
+            Daily adherence
+          </Typography>
           <ul className="mc-adherence">
             {days.map((day) => (
-              <li key={day.date} className="mc-adherence__day">
-                <span className="mc-adherence__label">
+              <li
+                key={day.date}
+                className="mc-adherence__day cui-grid cui-gap-10 cui-py-8 cui-items-center"
+              >
+                <Typography tag="span" variant="body2" weight="medium">
                   {weekdayLabel(day.date)}{" "}
-                  <span className="mc-adherence__date">
+                  <span className="mc-adherence__date cui-block cui-font-normal cui-text-sm">
                     {dayLabel(day.date)}
                   </span>
-                </span>
+                </Typography>
                 <div
-                  className="mc-adherence__track"
+                  className="mc-adherence__track cui-rounded-full cui-bg-background-secondary cui-overflow-hidden"
                   role="progressbar"
                   aria-valuenow={day.percent}
                   aria-valuemin={0}
@@ -67,19 +112,30 @@ export function OverviewView({ medications, log }: OverviewViewProps) {
                   } intakes taken (${day.percent}%)`}
                 >
                   <div
-                    className="mc-adherence__fill"
+                    className="mc-adherence__fill cui-h-full cui-rounded-full"
                     style={{ width: `${day.percent}%` }}
                   />
                 </div>
-                <span className="mc-adherence__value">{day.percent}%</span>
+                <Typography
+                  tag="span"
+                  variant="body2"
+                  weight="medium"
+                  className="mc-adherence__value cui-text-right cui-text-primary"
+                >
+                  {day.percent}%
+                </Typography>
               </li>
             ))}
           </ul>
-          <p className="mc-note">
+          <Typography
+            variant="body2"
+            color="text-light"
+            className="cui-mt-16"
+          >
             This overview is a personal reflection aid, not a medical
             assessment. It is intended to support conversations with your
             doctor or pharmacist.
-          </p>
+          </Typography>
         </Card>
       )}
     </div>

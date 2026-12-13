@@ -1,84 +1,140 @@
 /* ------------------------------------------------------------------
    App-level styles only.
-   All component styling (buttons, cards, inputs, selects, checkboxes,
-   modals, typography) comes from @silviacremascoli/core-ui.
+   Component styling (buttons, cards, inputs, selects, checkboxes,
+   modals, typography) comes from core-ui-library components,
+   and layout is done with the library's "cui-" utility classes in the
+   JSX wherever possible. What remains here is only what the library
+   cannot express.
    Prefixed with "mc-" to avoid any collision with the library's "cui-".
 ------------------------------------------------------------------- */
 
 .mc-app {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 0 16px 48px;
+  min-height: 100dvh;
+  color: var(--cui-color-text, #202124);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  --cui-gradient-from: var(--cui-color-background, #f6fafc);
+  --cui-gradient-to: var(--cui-color-background-secondary, #e3f1f7);
 }
 
-/* Header and navigation */
+.mc-app[data-cui-mode="dark"] {
+  color-scheme: dark;
+  --cui-color-background: #10181d;
+  --cui-color-background-secondary: #1a252c;
+  --cui-color-surface: #1c262e;
+  --cui-color-text: #e8eef2;
+  --cui-color-text-light: #a9b6bf;
+  --cui-color-text-inverse: #ffffff;
+  --cui-color-border: #3a4a55;
+  --cui-color-border-light: #2c3944;
+  --cui-color-primary: #6fa3bd;
+  --cui-color-primary-hover: #8fc0d8;
+  --cui-color-primary-active: #a9d2e4;
+  --cui-color-primary-text: #8fc0d8;
+  --cui-color-primary-border: #6fa3bd;
+  --cui-color-secondary: #24404e;
+  --cui-color-secondary-text: #a9c9d8;
+  --cui-color-success: #5cb87f;
+  --cui-color-danger: #e06060;
+  --cui-color-danger-text: #ff9a9a;
+  /* The ocean theme hardcodes the primary button colours; brighten them for
+     dark mode so white label text keeps >= 4.5:1 and the button edge keeps
+     >= 3:1 against the page background. */
+  --cui-button-primary-background: #46768a;
+  --cui-button-primary-border-color: #46768a;
+  --cui-button-primary-hover-background: #3f6d80;
+  --cui-button-primary-hover-border-color: #3f6d80;
+  --cui-button-primary-focus-background: #46768a;
+  --cui-button-primary-focus-border-color: #8fc0d8;
+  --cui-button-primary-active-background: #386477;
+  --cui-button-primary-active-border-color: #386477;
+}
+
+/* Skip link: visually hidden until focused */
+.mc-skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 30;
+  padding: 8px 16px;
+  border-radius: var(--cui-border-radius-md, 6px);
+  background: var(--cui-button-primary-background, var(--cui-color-primary, #56899d));
+  color: var(--cui-color-text-inverse, #ffffff);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top var(--cui-transition-fast, all 0.1s ease);
+}
+
+.mc-skip-link:focus-visible {
+  top: 12px;
+}
+
+/* Visible keyboard focus for everything inside the app */
+.mc-app :focus-visible {
+  outline: var(--cui-focus-ring-width, 2px) solid
+    var(--cui-focus-ring-color, var(--cui-color-primary, #56899d));
+  outline-offset: var(--cui-focus-ring-offset, 2px);
+  border-radius: var(--cui-border-radius-sm, 4px);
+}
+
+/* Header: sticky frosted bar */
 .mc-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 0;
-  border-bottom: 2px solid var(--cui-color-primary, #0b5aa2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 14px 4px;
+  margin: 0 -4px;
+  background: color-mix(
+    in srgb,
+    var(--cui-color-background, #f6fafc) 82%,
+    transparent
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .mc-header__brand {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--cui-color-primary, #0b5aa2);
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  color: var(--cui-color-primary-text, var(--cui-color-primary, #386477));
+}
+
+.mc-header__brand::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: var(--cui-border-radius-full, 9999px);
+  background: linear-gradient(
+    135deg,
+    var(--cui-color-primary, #56899d),
+    var(--cui-color-primary-hover, #46768a)
+  );
+  box-shadow: var(--cui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
 }
 
 .mc-nav {
-  display: flex;
-  gap: 4px;
   list-style: none;
   margin: 0;
-  padding: 0;
 }
 
 /* Typography helpers */
 .mc-page-title {
-  margin: 20px 0 8px;
-  font-size: 1.6rem;
+  margin: 0 0 16px;
 }
 
 .mc-page-title__sub {
-  display: block;
-  font-size: 1rem;
-  font-weight: 400;
-  color: #4a5158;
-}
-
-.mc-page-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  color: var(--cui-color-text-light, #4b5055);
 }
 
 .mc-summary {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.mc-note {
-  color: #4a5158;
-  font-size: 0.95rem;
-}
-
-/* Sections built on the library's Card */
-.mc-section {
-  margin-bottom: 16px;
+  color: var(--cui-color-secondary-text, #3f6474);
 }
 
 .mc-section__title {
   margin: 0 0 10px;
-  font-size: 1.15rem;
 }
 
-/* Today: intake list */
+/* Lists */
 .mc-intake-list,
 .mc-med-list,
 .mc-times-list,
@@ -88,157 +144,73 @@
   padding: 0;
 }
 
+/* Today: intake rows — hover state and divider cleanup */
 .mc-intake {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid #dfe3e7;
+  transition: background var(--cui-transition-fast, all 0.1s ease);
+}
+
+.mc-intake:hover {
+  background: var(--cui-color-background, #f6fafc);
 }
 
 .mc-intake:last-child {
   border-bottom: none;
 }
 
-.mc-intake__info {
-  display: flex;
-  flex-direction: column;
-}
-
 .mc-intake__time {
-  font-weight: 700;
-  color: var(--cui-color-primary, #0b5aa2);
-}
-
-.mc-intake__dose {
-  color: #4a5158;
-}
-
-/* Medications list */
-.mc-med-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  background: var(--cui-color-surface, #ffffff);
-  border: 1px solid #dfe3e7;
-  border-radius: 10px;
-  padding: 14px 18px;
-  margin-bottom: 12px;
-}
-
-.mc-med-card__name {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.mc-med-card__meta {
-  margin: 4px 0 0;
-  color: #4a5158;
-}
-
-.mc-med-card__actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* Forms inside the library Modal */
-.mc-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.mc-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border: none;
-  margin: 0;
-  padding: 0;
-}
-
-.mc-fieldset {
-  gap: 10px;
-}
-
-.mc-legend {
-  font-weight: 600;
-  padding: 0;
-}
-
-.mc-times-list li {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.mc-form__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-/* Overview */
-.mc-adherence__day {
-  display: grid;
-  grid-template-columns: 110px 1fr 48px;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-}
-
-.mc-adherence__label {
-  font-weight: 600;
-}
-
-.mc-adherence__date {
-  display: block;
-  font-weight: 400;
-  font-size: 0.85rem;
-  color: #4a5158;
-}
-
-.mc-adherence__track {
-  height: 16px;
-  border-radius: 8px;
-  background: #dde1e6;
-  overflow: hidden;
-}
-
-.mc-adherence__fill {
-  height: 100%;
-  background: var(--cui-color-primary, #0b5aa2);
-}
-
-.mc-adherence__value {
-  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-/* Footer */
-.mc-footer {
-  margin-top: 32px;
-  padding-top: 16px;
-  border-top: 1px solid #dfe3e7;
-  color: #4a5158;
-  font-size: 0.9rem;
+.mc-intake--taken .mc-intake__name {
+  color: var(--cui-color-text-light, #4b5055);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
-.mc-link {
-  background: none;
-  border: none;
-  padding: 8px 0;
-  color: #a4262c;
-  font: inherit;
-  font-size: 0.9rem;
-  text-decoration: underline;
-  cursor: pointer;
+.mc-intake--taken .mc-intake__time {
+  color: var(--cui-color-success, #2e7d4f);
+}
+
+.mc-intake--missed .mc-intake__time {
+  color: var(--cui-color-danger, #a4262c);
+}
+
+/* Medication cards — hover lift */
+.mc-med-card {
+  transition:
+    box-shadow var(--cui-transition-normal, all 0.2s ease),
+    transform var(--cui-transition-normal, all 0.2s ease);
+}
+
+.mc-med-card:hover {
+  box-shadow: var(--cui-shadow-md, 0 4px 10px rgba(0, 0, 0, 0.08));
+  transform: translateY(-1px);
+}
+
+/* Overview: adherence bars need a custom grid template and fill gradient */
+.mc-adherence__day {
+  grid-template-columns: 110px 1fr 48px;
+}
+
+.mc-adherence__date {
+  color: var(--cui-color-text-light, #4b5055);
+}
+
+.mc-adherence__track {
+  height: 12px;
+}
+
+.mc-adherence__fill {
+  background: linear-gradient(
+    90deg,
+    var(--cui-color-primary, #56899d),
+    var(--cui-color-primary-hover, #46768a)
+  );
+  transition: width var(--cui-transition-normal, all 0.2s ease);
+}
+
+.mc-adherence__value {
+  font-variant-numeric: tabular-nums;
 }
 
 /* App toast (aria-live region) */
@@ -247,11 +219,11 @@
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  background: #1b1f23;
-  color: #fff;
-  border-radius: 8px;
-  padding: 12px 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  background: #14181c;
+  color: #f5f7f8;
+  border-radius: var(--cui-border-radius-pill, 20px);
+  padding: 12px 22px;
+  box-shadow: var(--cui-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.18));
   font-weight: 600;
   z-index: 20;
   max-width: 90vw;

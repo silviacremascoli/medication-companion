@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button } from "@silviacremascoli/core-ui/react";
+import { Button, Typography } from "core-ui-library/react";
 import { ToastProvider, useToast } from "./app/Toast";
 import { useLocalStorage } from "./lib/storage";
 import { todayISO } from "./lib/date";
@@ -16,12 +16,27 @@ const NAV: { id: Page; label: string }[] = [
   { id: "overview", label: "Overview" },
 ];
 
+type ColorMode = "light" | "dark";
+
+function initialMode(): ColorMode {
+  try {
+    const saved = window.localStorage.getItem("medication-companion:v1:mode");
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // ignore and fall through to the OS preference
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
 function MedicationCompanion() {
   const [page, setPage] = useState<Page>("today");
   const [medications, setMedications, resetMedications] = useLocalStorage<
     Medication[]
   >("medications", []);
   const [log, setLog, resetLog] = useLocalStorage<IntakeLog>("log", {});
+  const [mode, setMode] = useLocalStorage<ColorMode>("mode", initialMode());
   const { notify } = useToast();
 
   const today = todayISO();
@@ -100,39 +115,77 @@ function MedicationCompanion() {
   }, [page, medications, log, today]);
 
   return (
-    <div className="mc-app cui-theme--ocean" data-cui-mode="light">
-      <header className="mc-header">
-        <p className="mc-header__brand">Medication Companion</p>
-        <nav aria-label="Main navigation">
-          <ul className="mc-nav">
-            {NAV.map((item) => (
-              <li key={item.id}>
-                <Button
-                  variant={page === item.id ? "primary" : "outline"}
-                  size="small"
-                  aria-current={page === item.id ? "page" : undefined}
-                  onClick={() => setPage(item.id)}
-                >
-                  {item.label}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </nav>
+    <div
+      className="mc-app cui-theme--ocean cui-max-w-750 cui-mx-auto cui-px-16 cui-pb-48 cui-bg-gradient cui-bg-gradient-to-b"
+      data-cui-mode={mode}
+    >
+      <a href="#main" className="mc-skip-link">
+        Skip to main content
+      </a>
+      <header className="mc-header cui-flex cui-flex-wrap cui-items-center cui-justify-between cui-gap-12 cui-border-b cui-border-light">
+        <Typography
+          className="mc-header__brand cui-flex cui-items-center cui-gap-10 cui-m-0"
+          variant="h6"
+          weight="strong"
+        >
+          Medication Companion
+        </Typography>
+        <div className="cui-flex cui-items-center cui-gap-8">
+          <nav aria-label="Main navigation">
+            <ul className="mc-nav cui-flex cui-gap-4 cui-p-4 cui-rounded-full">
+              {NAV.map((item) => (
+                <li key={item.id}>
+                  <Button
+                    variant={page === item.id ? "primary" : "outline"}
+                    size="small"
+                    aria-current={page === item.id ? "page" : undefined}
+                    onClick={() => setPage(item.id)}
+                  >
+                    {item.label}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Button
+            variant="outline"
+            size="small"
+            ariaLabel={
+              mode === "dark"
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+            }
+            onClick={() => {
+              const next = mode === "dark" ? "light" : "dark";
+              setMode(next);
+              notify(
+                next === "dark" ? "Dark mode on." : "Light mode on."
+              );
+            }}
+          >
+            {mode === "dark" ? "Light mode" : "Dark mode"}
+          </Button>
+        </div>
       </header>
 
-      <main className="mc-main" id="main">
+      <main className="cui-pt-24" id="main" tabIndex={-1}>
         {pageContent}
       </main>
 
-      <footer className="mc-footer">
-        <p>
+      <footer className="cui-mt-48 cui-pt-16 cui-border-t cui-border-light">
+        <Typography variant="body2" color="text-light">
           All data stays on your device. This app is a self-management aid
           and does not replace medical advice.
-        </p>
-        <button type="button" className="mc-link" onClick={resetAll}>
+        </Typography>
+        <Button
+          type="button"
+          variant="ghost"
+          size="small"
+          className="cui-text-danger cui-underline cui-mt-16 cui-px-0"
+          onClick={resetAll}
+        >
           Clear all data
-        </button>
+        </Button>
       </footer>
     </div>
   );
