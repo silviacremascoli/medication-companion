@@ -174,7 +174,7 @@ function MedicationCompanion() {
         >
           Medication Companion
         </Typography>
-        <div className="mc-header__inline cui-hidden cui-block-sm cui-flex cui-flex-wrap cui-items-center cui-justify-center cui-gap-8">
+        <div className="mc-header__inline cui-hidden cui-flex-sm cui-flex cui-flex-wrap cui-items-center cui-justify-center cui-gap-8">
           <nav aria-label="Main navigation">
             <ul className="mc-nav cui-list-none cui-flex cui-flex-wrap cui-gap-4 cui-m-0 cui-p-4 cui-pr-0 cui-rounded-full">
               {NAV.map((item) => (
