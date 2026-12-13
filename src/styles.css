@@ -48,6 +48,16 @@
   --cui-button-primary-active-border-color: #386477;
 }
 
+/* Page background matches the app theme */
+body:has(.mc-app[data-cui-mode="light"]) {
+  background-color: var(--cui-color-background, #f6fafc);
+}
+
+body:has(.mc-app[data-cui-mode="dark"]) {
+  background-color: #10181d;
+  color-scheme: dark;
+}
+
 /* Skip link: visually hidden until focused */
 .mc-skip-link {
   position: absolute;
